@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #020617;
-  --foreground: #f1f5f9;
+  --background: #f4f8ff;
+  --foreground: #0f172a;
 }
 
 @theme inline {
@@ -13,7 +13,7 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   scroll-behavior: smooth;
 }
 
@@ -24,18 +24,19 @@ body {
   overflow-x: hidden;
 }
 
-/* Subtle dot-grid backdrop for visual depth */
+/* Soft notebook/study-app blue dot grid */
 .bg-grid-pattern {
-  background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
-  background-size: 26px 26px;
+  background-image: radial-gradient(rgba(37, 99, 235, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
-/* Glass surface helper */
+/* Clean crisp white study card surface */
 .glass-surface {
-  background: rgba(15, 23, 42, 0.68);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(148, 163, 184, 0.14);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #dbeafe;
+  box-shadow: 0 4px 20px -6px rgba(37, 99, 235, 0.08);
 }
 
 /* Animated equalizer bars for AI voice & live mic */
@@ -66,34 +67,33 @@ body {
 /* Gentle floating motion */
 @keyframes float-slow {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-6px); }
+  50% { transform: translateY(-5px); }
 }
 
 .animate-float-slow {
   animation: float-slow 4.5s ease-in-out infinite;
 }
 
-/* Refined dark scrollbars */
+/* Refined light blue scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(2, 6, 23, 0.5);
+  background: #eff6ff;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(71, 85, 105, 0.65);
+  background: #93c5fd;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.9);
+  background: #3b82f6;
 }
 
 @media print {
   body {
-    background: #020617 !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    background: #ffffff !important;
+    color: #0f172a !important;
   }
   .no-print {
     display: none !important;

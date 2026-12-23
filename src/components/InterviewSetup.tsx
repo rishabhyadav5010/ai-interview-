@@ -14,7 +14,6 @@ import {
   getLanguageByCode,
 } from '@/lib/languages';
 import {
-  Sparkles,
   Mic,
   Code2,
   Users,
@@ -31,7 +30,6 @@ import {
   Brain,
   Terminal,
   Target,
-  ShieldCheck,
   Clock,
   ChevronDown,
   ChevronUp,
@@ -59,30 +57,17 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({
   onStart,
 }) => {
   const [role, setRole] = useState<RoleType>(initialConfig?.role || 'frontend');
-  const [experience, setExperience] = useState<ExperienceLevel>(
-    initialConfig?.experience || 'mid'
-  );
-  const [targetCompany, setTargetCompany] = useState<string>(
-    initialConfig?.targetCompany || 'Google'
-  );
-  const [candidateName, setCandidateName] = useState<string>(
-    initialConfig?.candidateName || ''
-  );
-  const [resumeText, setResumeText] = useState<string>(
-    initialConfig?.resumeText || ''
-  );
+  const [experience, setExperience] = useState<ExperienceLevel>(initialConfig?.experience || 'mid');
+  const [targetCompany, setTargetCompany] = useState<string>(initialConfig?.targetCompany || 'Google');
+  const [candidateName, setCandidateName] = useState<string>(initialConfig?.candidateName || '');
+  const [resumeText, setResumeText] = useState<string>(initialConfig?.resumeText || '');
   const [mode, setMode] = useState<InterviewMode>(initialConfig?.mode || 'voice');
-  const [questionCount, setQuestionCount] = useState<number>(
-    initialConfig?.questionCount || 3
-  );
-  const [language, setLanguage] = useState<string>(
-    initialConfig?.language || DEFAULT_LANGUAGE_CODE
-  );
+  const [questionCount, setQuestionCount] = useState<number>(initialConfig?.questionCount || 3);
+  const [language, setLanguage] = useState<string>(initialConfig?.language || DEFAULT_LANGUAGE_CODE);
   const [showLanguagePicker, setShowLanguagePicker] = useState<boolean>(
     Boolean(initialConfig?.language && initialConfig.language !== DEFAULT_LANGUAGE_CODE)
   );
 
-  // Microphone & Speaker test state
   const [micTesting, setMicTesting] = useState(false);
   const [micStatus, setMicStatus] = useState<'idle' | 'testing' | 'success' | 'failed'>('idle');
   const [speakerTesting, setSpeakerTesting] = useState(false);
@@ -93,9 +78,7 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({
   const testMicrophone = () => {
     if (!SpeechEngine.isSpeechRecognitionSupported()) {
       setMicStatus('failed');
-      alert(
-        'Speech Recognition is not supported on this browser. We recommend Google Chrome or Microsoft Edge.'
-      );
+      alert('Speech Recognition is not supported on this browser. We recommend Google Chrome or Microsoft Edge.');
       return;
     }
 
@@ -112,15 +95,12 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({
           setMicTesting(false);
         }
       },
-      (err) => {
-        console.error('Mic test error:', err);
+      () => {
         resolved = true;
         setMicStatus('failed');
         setMicTesting(false);
       },
-      () => {
-        setMicTesting(false);
-      },
+      () => setMicTesting(false),
       language
     );
 
@@ -149,7 +129,7 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({
 
   const handleLaunch = () => {
     SpeechEngine.stopSpeaking();
-    const config: InterviewConfig = {
+    onStart({
       role,
       experience,
       targetCompany: targetCompany.trim() || 'Top Tech Firm',
@@ -158,80 +138,40 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({
       mode,
       questionCount,
       language,
-    };
-    onStart(config);
+    });
   };
 
   return (
-    <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-      {/* Hero Header */}
-      <div className="text-center max-w-3xl mx-auto mb-10">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-cyan-500/15 to-indigo-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-semibold tracking-wide mb-4 shadow-lg shadow-cyan-500/10">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>AI Interview Studio · Voice, Code & Instant Feedback</span>
-        </div>
-
-        <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-          <span className="text-white">Master Your Next </span>
-          <span className="bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400">
-            Dream Interview
-          </span>
-        </h1>
-
-        <p className="mt-3 text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
-          Practice realistic voice, behavioral, and live coding rounds with an adaptive AI interviewer. Optionally choose from{' '}
-          <span className="text-cyan-300 font-semibold">12 common languages</span> and get an instant, detailed scorecard.
-        </p>
-
-        {/* Feature Highlight Strip */}
-        <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-          {[
-            { label: '7 Tech & HR Roles', sub: 'Curated question banks', icon: Layers, color: 'text-cyan-400' },
-            { label: '12 Languages', sub: 'Optional AI voice', icon: Globe, color: 'text-indigo-400' },
-            { label: 'Live Code + Voice', sub: 'STAR & WPM tracker', icon: Mic, color: 'text-emerald-400' },
-            { label: 'Smart Scorecard', sub: 'Radar chart + PDF', icon: ShieldCheck, color: 'text-purple-400' },
-          ].map((stat) => {
-            const Icon = stat.icon;
-            return (
-              <div
-                key={stat.label}
-                className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-900/70 border border-slate-800/90 backdrop-blur-sm text-left"
-              >
-                <div className="w-8 h-8 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-center shrink-0">
-                  <Icon className={`w-4 h-4 ${stat.color}`} />
-                </div>
-                <div className="min-w-0">
-                  <div className="font-bold text-slate-100 truncate">{stat.label}</div>
-                  <div className="text-[10px] text-slate-500 truncate">{stat.sub}</div>
-                </div>
-              </div>
-            );
-          })}
+    <div className="max-w-6xl mx-auto py-6 sm:py-8 px-4 sm:px-6 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Interview <span className="text-blue-600">Setup</span>
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-600">
+            Configure your role, format, and optional interviewer language (12 languages).
+          </p>
         </div>
       </div>
 
-      {/* Main Two-Column Setup Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN: Configuration Steps (8 cols) */}
-        <div className="lg:col-span-8 space-y-6">
-          {/* Step 1: Select Role */}
-          <section className="glass-surface rounded-2xl p-5 sm:p-6 shadow-2xl">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2.5">
-                <span className="w-7 h-7 rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 text-white text-xs font-extrabold flex items-center justify-center shadow-md shadow-cyan-500/20">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* LEFT: Compact Setup Sections */}
+        <div className="lg:col-span-8 space-y-4">
+          {/* 1. Target Role (Compact horizontal grid) */}
+          <section className="glass-surface rounded-2xl p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-md bg-blue-600 text-white text-xs font-bold flex items-center justify-center">
                   1
                 </span>
-                <div>
-                  <h2 className="text-sm sm:text-base font-bold text-white">Choose Your Target Role</h2>
-                  <p className="text-xs text-slate-400">Questions adapt to the role and core stack</p>
-                </div>
+                <h2 className="text-sm font-bold text-slate-900">Choose Target Role</h2>
               </div>
-              <span className="hidden sm:inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
                 {ROLE_INFO[role].title}
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
               {(Object.keys(ROLE_INFO) as RoleType[]).map((rKey) => {
                 const info = ROLE_INFO[rKey];
                 const isSelected = role === rKey;
@@ -241,44 +181,27 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({
                     key={rKey}
                     type="button"
                     onClick={() => setRole(rKey)}
-                    className={`group relative p-4 rounded-xl border text-left transition-all duration-200 ${
+                    className={`p-3 rounded-xl border text-left transition-all flex items-center gap-2.5 ${
                       isSelected
-                        ? 'border-cyan-400/80 bg-gradient-to-br from-cyan-500/15 via-slate-900/90 to-indigo-500/10 shadow-lg shadow-cyan-500/15 text-white'
-                        : 'border-slate-800/90 bg-slate-950/50 text-slate-300 hover:border-slate-700 hover:bg-slate-900/60'
+                        ? 'border-blue-600 bg-blue-50 text-slate-900 shadow-sm'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300'
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <div
-                        className={`w-9 h-9 rounded-lg flex items-center justify-center border transition-colors ${
-                          isSelected
-                            ? 'bg-cyan-500/20 border-cyan-400/40 text-cyan-300'
-                            : 'bg-slate-900 border-slate-800 text-slate-400 group-hover:text-cyan-300'
-                        }`}
-                      >
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      {isSelected && <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" />}
+                    <div
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                        isSelected ? 'bg-blue-600 text-white' : 'bg-blue-50 text-blue-600'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
                     </div>
-
-                    <div className="font-bold text-sm leading-snug">{info.title}</div>
-                    <p className="text-[11px] text-slate-400 mt-1 line-clamp-2 leading-relaxed">
-                      {info.description}
-                    </p>
-
-                    {/* Skill chips */}
-                    <div className="flex flex-wrap gap-1 mt-3">
-                      {info.defaultTech.slice(0, 3).map((tech) => (
-                        <span
-                          key={tech}
-                          className={`text-[10px] px-1.5 py-0.5 rounded-md border ${
-                            isSelected
-                              ? 'bg-cyan-500/10 border-cyan-500/25 text-cyan-200'
-                              : 'bg-slate-900 border-slate-800 text-slate-400'
-                          }`}
-                        >
-                          {tech}
-                        </span>
-                      ))}
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-bold truncate flex items-center justify-between">
+                        <span className="truncate">{info.title}</span>
+                        {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0 ml-1" />}
+                      </div>
+                      <div className="text-[10px] text-slate-500 truncate">
+                        {info.defaultTech.slice(0, 2).join(', ')}
+                      </div>
                     </div>
                   </button>
                 );
@@ -286,55 +209,48 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({
             </div>
           </section>
 
-          {/* Step 2: Candidate Details & Format */}
-          <section className="glass-surface rounded-2xl p-5 sm:p-6 shadow-2xl space-y-6">
-            <div className="flex items-center gap-2.5">
-              <span className="w-7 h-7 rounded-lg bg-gradient-to-tr from-indigo-500 to-purple-600 text-white text-xs font-extrabold flex items-center justify-center shadow-md shadow-indigo-500/20">
+          {/* 2. Session Details */}
+          <section className="glass-surface rounded-2xl p-5 space-y-4">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-md bg-blue-600 text-white text-xs font-bold flex items-center justify-center">
                 2
               </span>
-              <div>
-                <h2 className="text-sm sm:text-base font-bold text-white">Customize Your Session</h2>
-                <p className="text-xs text-slate-400">Personalize difficulty, company focus, and format</p>
-              </div>
+              <h2 className="text-sm font-bold text-slate-900">Customize Session</h2>
             </div>
 
-            {/* Name & Target Company */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="text-xs font-semibold text-slate-300 mb-2 flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>Your Name (Optional)</span>
+                <label className="font-semibold text-slate-700 mb-1 flex items-center gap-1">
+                  <User className="w-3.5 h-3.5 text-blue-600" />
+                  Your Name (Optional)
                 </label>
                 <input
                   type="text"
                   value={candidateName}
                   onChange={(e) => setCandidateName(e.target.value)}
                   placeholder="e.g. Rachana"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/40 transition-all"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-300 mb-2 flex items-center gap-1.5">
-                  <Building2 className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>Target Company (Optional)</span>
+                <label className="font-semibold text-slate-700 mb-1 flex items-center gap-1">
+                  <Building2 className="w-3.5 h-3.5 text-blue-600" />
+                  Target Company (Optional)
                 </label>
                 <input
                   type="text"
                   value={targetCompany}
                   onChange={(e) => setTargetCompany(e.target.value)}
-                  placeholder="e.g. Google, Amazon, Microsoft, Startup"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/40 transition-all"
+                  placeholder="e.g. Google, Amazon, Microsoft"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500"
                 />
               </div>
             </div>
 
-            {/* Experience & Question Count */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">
-                  Experience Level
-                </label>
+                <label className="block font-semibold text-slate-700 mb-1.5">Experience Level</label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
                     { id: 'fresher', label: 'Fresher', sub: '0–2 Yrs' },
@@ -345,72 +261,56 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({
                       key={exp.id}
                       type="button"
                       onClick={() => setExperience(exp.id as ExperienceLevel)}
-                      className={`p-2.5 rounded-xl border text-center transition-all ${
+                      className={`p-2 rounded-lg border text-center transition-all ${
                         experience === exp.id
-                          ? 'border-indigo-400/80 bg-indigo-500/15 text-white shadow-md shadow-indigo-500/15'
-                          : 'border-slate-800 bg-slate-950/50 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                          ? 'border-blue-600 bg-blue-600 text-white'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300'
                       }`}
                     >
-                      <div className="font-semibold text-xs">{exp.label}</div>
-                      <div className="text-[10px] text-slate-500 mt-0.5">{exp.sub}</div>
+                      <div className="font-bold text-xs">{exp.label}</div>
+                      <div className={`text-[10px] ${experience === exp.id ? 'text-blue-100' : 'text-slate-500'}`}>
+                        {exp.sub}
+                      </div>
                     </button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">
-                  Question Count
-                </label>
+                <label className="block font-semibold text-slate-700 mb-1.5">Question Count</label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
                     { count: 2, label: 'Quick', sub: '2 Qs' },
                     { count: 3, label: 'Standard', sub: '3 Qs' },
-                    { count: 5, label: 'Full Mock', sub: '5 Qs' },
+                    { count: 5, label: 'Full', sub: '5 Qs' },
                   ].map((q) => (
                     <button
                       key={q.count}
                       type="button"
                       onClick={() => setQuestionCount(q.count)}
-                      className={`p-2.5 rounded-xl border text-center transition-all ${
+                      className={`p-2 rounded-lg border text-center transition-all ${
                         questionCount === q.count
-                          ? 'border-cyan-400/80 bg-cyan-500/15 text-white shadow-md shadow-cyan-500/15'
-                          : 'border-slate-800 bg-slate-950/50 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                          ? 'border-blue-600 bg-blue-600 text-white'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300'
                       }`}
                     >
-                      <div className="font-semibold text-xs">{q.label}</div>
-                      <div className="text-[10px] text-slate-500 mt-0.5">{q.sub}</div>
+                      <div className="font-bold text-xs">{q.label}</div>
+                      <div className={`text-[10px] ${questionCount === q.count ? 'text-blue-100' : 'text-slate-500'}`}>
+                        {q.sub}
+                      </div>
                     </button>
                   ))}
                 </div>
               </div>
             </div>
 
-            {/* Interview Format */}
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-2">
-                Interview Format
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Interview Format</label>
+              <div className="grid grid-cols-3 gap-2">
                 {[
-                  {
-                    id: 'voice',
-                    label: 'Voice Only',
-                    sub: 'Spoken Q&A with live transcript',
-                    icon: Mic,
-                  },
-                  {
-                    id: 'coding',
-                    label: 'Code + Voice',
-                    sub: 'Built-in editor + verbal walkthrough',
-                    icon: Code2,
-                  },
-                  {
-                    id: 'behavioral',
-                    label: 'HR / STAR',
-                    sub: 'Behavioral stories & live STAR pills',
-                    icon: Users,
-                  },
+                  { id: 'voice', label: 'Voice Only', icon: Mic },
+                  { id: 'coding', label: 'Code + Voice', icon: Code2 },
+                  { id: 'behavioral', label: 'HR / STAR', icon: Users },
                 ].map((m) => {
                   const Icon = m.icon;
                   const isSelected = mode === m.id;
@@ -419,25 +319,14 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({
                       key={m.id}
                       type="button"
                       onClick={() => setMode(m.id as InterviewMode)}
-                      className={`p-3.5 rounded-xl border flex items-center gap-3 text-left transition-all ${
+                      className={`p-2.5 rounded-lg border flex items-center justify-center gap-1.5 text-xs font-bold transition-all ${
                         isSelected
-                          ? 'border-cyan-400/80 bg-cyan-500/15 text-white shadow-md shadow-cyan-500/10'
-                          : 'border-slate-800 bg-slate-950/50 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                          ? 'border-blue-600 bg-blue-50 text-blue-700'
+                          : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300'
                       }`}
                     >
-                      <div
-                        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                          isSelected
-                            ? 'bg-cyan-500/20 text-cyan-300'
-                            : 'bg-slate-900 text-slate-400'
-                        }`}
-                      >
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold truncate">{m.label}</div>
-                        <div className="text-[10px] text-slate-500 truncate">{m.sub}</div>
-                      </div>
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{m.label}</span>
                     </button>
                   );
                 })}
@@ -445,25 +334,21 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({
             </div>
           </section>
 
-          {/* Step 3: Optional Interviewer Language (12 Common Languages) */}
-          <section className="glass-surface rounded-2xl p-5 sm:p-6 shadow-2xl">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <span className="w-7 h-7 rounded-lg bg-gradient-to-tr from-emerald-500 to-teal-600 text-white text-xs font-extrabold flex items-center justify-center shadow-md shadow-emerald-500/20">
+          {/* 3. Optional 12-Language Interviewer Selector */}
+          <section className="glass-surface rounded-2xl p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-md bg-blue-600 text-white text-xs font-bold flex items-center justify-center">
                   3
                 </span>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-sm sm:text-base font-bold text-white">
-                      Interviewer Language
-                    </h2>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                  <div className="flex items-center gap-1.5">
+                    <h2 className="text-sm font-bold text-slate-900">Interviewer Language</h2>
+                    <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
                       Optional
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400">
-                    Choose from 12 common languages for AI voice & speech recognition
-                  </p>
+                  <p className="text-[11px] text-slate-500">12 common languages supported</p>
                 </div>
               </div>
 
@@ -472,7 +357,7 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({
                   <button
                     type="button"
                     onClick={() => setLanguage(DEFAULT_LANGUAGE_CODE)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white bg-slate-900 border border-slate-700 transition-colors"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200"
                   >
                     <RotateCcw className="w-3 h-3" />
                     Reset
@@ -482,210 +367,158 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowLanguagePicker((prev) => !prev)}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-cyan-500/30 text-xs font-semibold text-cyan-300 transition-all"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-xs font-bold text-blue-700"
                 >
                   <Globe className="w-3.5 h-3.5" />
-                  <span>
-                    {selectedLang.name} ({selectedLang.shortLabel})
-                  </span>
-                  {showLanguagePicker ? (
-                    <ChevronUp className="w-3.5 h-3.5" />
-                  ) : (
-                    <ChevronDown className="w-3.5 h-3.5" />
-                  )}
+                  <span>{selectedLang.name} ({selectedLang.shortLabel})</span>
+                  {showLanguagePicker ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                 </button>
               </div>
             </div>
 
             {showLanguagePicker && (
-              <div className="mt-4 pt-4 border-t border-slate-800/80">
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-                  {INTERVIEW_LANGUAGES.map((lang) => {
-                    const isSelected = language === lang.code;
-                    return (
-                      <button
-                        key={lang.code}
-                        type="button"
-                        onClick={() => setLanguage(lang.code)}
-                        className={`p-3 rounded-xl border text-left transition-all flex items-start gap-2.5 ${
-                          isSelected
-                            ? 'border-cyan-400/80 bg-cyan-500/15 text-white shadow-md shadow-cyan-500/15'
-                            : 'border-slate-800 bg-slate-950/50 text-slate-300 hover:border-slate-700 hover:bg-slate-900/60'
+              <div className="mt-4 pt-3 border-t border-blue-100 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                {INTERVIEW_LANGUAGES.map((lang) => {
+                  const isSelected = language === lang.code;
+                  return (
+                    <button
+                      key={lang.code}
+                      type="button"
+                      onClick={() => setLanguage(lang.code)}
+                      className={`p-2 rounded-lg border text-left transition-all flex items-center gap-2 ${
+                        isSelected
+                          ? 'border-blue-600 bg-blue-600 text-white'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300'
+                      }`}
+                    >
+                      <span
+                        className={`w-7 h-7 rounded-md flex items-center justify-center text-[10px] font-extrabold shrink-0 ${
+                          isSelected ? 'bg-white text-blue-700' : 'bg-blue-50 text-blue-700'
                         }`}
                       >
-                        <span
-                          className={`w-8 h-8 rounded-lg flex items-center justify-center text-[11px] font-extrabold shrink-0 border ${
-                            isSelected
-                              ? 'bg-cyan-500 text-slate-950 border-cyan-300'
-                              : 'bg-slate-900 text-cyan-300 border-slate-800'
-                          }`}
-                        >
-                          {lang.shortLabel}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="text-xs font-bold truncate flex items-center gap-1">
-                            <span>{lang.name}</span>
-                          </div>
-                          <div className="text-[11px] text-slate-400 truncate">
-                            {lang.nativeName}
-                          </div>
+                        {lang.shortLabel}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold truncate">{lang.name}</div>
+                        <div className={`text-[10px] truncate ${isSelected ? 'text-blue-100' : 'text-slate-500'}`}>
+                          {lang.nativeName}
                         </div>
-                      </button>
-                    );
-                  })}
-                </div>
-                <p className="mt-3 text-[11px] text-slate-500">
-                  Tip: You can also change the interviewer language anytime inside the Live Interview Room. Browser voice availability depends on your OS/browser (Chrome & Edge offer the best voices).
-                </p>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </section>
 
-          {/* Step 4: Resume Summary (Optional) */}
-          <section className="glass-surface rounded-2xl p-5 sm:p-6 shadow-2xl">
-            <div className="flex items-center justify-between mb-3">
-              <label className="text-sm font-bold text-white flex items-center gap-2">
-                <FileText className="w-4 h-4 text-cyan-400" />
-                <span>Resume Summary or Key Projects</span>
-                <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-                  Optional
-                </span>
+          {/* 4. Optional Resume Summary */}
+          <section className="glass-surface rounded-2xl p-5 space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <FileText className="w-4 h-4 text-blue-600" />
+                Resume Summary (Optional)
               </label>
-              <span className="text-[11px] text-slate-500 font-mono">
-                {resumeText.length} chars
-              </span>
+              <span className="text-[11px] text-slate-400 font-mono">{resumeText.length} chars</span>
             </div>
             <textarea
-              rows={3}
+              rows={2}
               value={resumeText}
               onChange={(e) => setResumeText(e.target.value)}
-              placeholder="Paste your key skills, tech stack, or recent project overview (e.g., 'Built an e-commerce platform using Next.js, PostgreSQL, Redis, and AWS serving 10k MAU')..."
-              className="w-full px-4 py-3 rounded-xl bg-slate-950/70 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/40 transition-all resize-none leading-relaxed"
+              placeholder="Paste key skills or recent projects to personalize questions..."
+              className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 resize-none"
             />
           </section>
         </div>
 
-        {/* RIGHT COLUMN: Sticky Session Summary & Launch (4 cols) */}
-        <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
-          <div className="glass-surface rounded-2xl p-5 sm:p-6 shadow-2xl border border-slate-700/60 overflow-hidden relative">
-            <div className="pointer-events-none absolute -top-20 -right-20 w-44 h-44 rounded-full bg-cyan-500/15 blur-2xl" />
-
-            {/* Interviewer Mini Preview */}
-            <div className="flex items-center gap-3.5 pb-4 border-b border-slate-800/80 relative">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/25 shrink-0">
+        {/* RIGHT: Sticky Session Summary */}
+        <aside className="lg:col-span-4 lg:sticky lg:top-20">
+          <div className="glass-surface rounded-2xl p-5 space-y-4">
+            <div className="flex items-center gap-3 pb-3 border-b border-blue-100">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-blue-700 to-sky-500 flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0">
                 <Users className="w-5 h-5 text-white" />
               </div>
-              <div className="min-w-0">
-                <div className="text-sm font-bold text-white truncate">
-                  Alex · Principal Interviewer
-                </div>
-                <div className="flex items-center gap-1.5 text-xs text-emerald-400 mt-0.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>Ready to start session</span>
+              <div>
+                <div className="text-sm font-bold text-slate-900">Alex · AI Interviewer</div>
+                <div className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Ready to begin
                 </div>
               </div>
             </div>
 
-            {/* Summary Specs */}
-            <div className="py-4 space-y-3 text-xs border-b border-slate-800/80">
-              <div className="flex items-center justify-between">
-                <span className="text-slate-400">Candidate</span>
-                <span className="font-semibold text-white">
-                  {candidateName.trim() || 'Candidate'}
-                </span>
+            <div className="space-y-2 text-xs pb-3 border-b border-blue-100">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Candidate</span>
+                <span className="font-semibold text-slate-900">{candidateName.trim() || 'Candidate'}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-slate-400">Target Role</span>
-                <span className="font-semibold text-cyan-300">
-                  {ROLE_INFO[role].title}
-                </span>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Role</span>
+                <span className="font-semibold text-blue-700">{ROLE_INFO[role].title}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-slate-400">Level & Company</span>
-                <span className="font-semibold text-slate-200 capitalize truncate max-w-[180px]">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Level & Company</span>
+                <span className="font-semibold text-slate-800 capitalize truncate max-w-[160px]">
                   {experience} · {targetCompany.trim() || 'Top Tech'}
                 </span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-slate-400">Format</span>
-                <span className="font-semibold text-slate-200 capitalize">
-                  {mode === 'coding' ? 'Code + Voice' : mode === 'behavioral' ? 'HR / STAR' : 'Voice Only'}
-                </span>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Language</span>
+                <span className="font-semibold text-blue-700">{selectedLang.name}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-slate-400">Interviewer Language</span>
-                <span className="font-semibold text-indigo-300 flex items-center gap-1">
-                  <Globe className="w-3 h-3" />
-                  {selectedLang.name}
+              <div className="flex justify-between">
+                <span className="text-slate-500 flex items-center gap-1">
+                  <Clock className="w-3 h-3" /> Duration
                 </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-slate-400 flex items-center gap-1">
-                  <Clock className="w-3 h-3" />
-                  Est. Duration
-                </span>
-                <span className="font-semibold text-slate-200">
+                <span className="font-semibold text-slate-800">
                   ~{estimatedMinutes} mins ({questionCount} Qs)
                 </span>
               </div>
             </div>
 
-            {/* Hardware Quick Checks */}
-            <div className="py-4 space-y-2.5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Audio Pre-Flight Check
-              </div>
-
-              <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/80">
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-slate-200">Microphone</div>
-                  <div className="text-[10px] text-slate-400 truncate">
-                    {micStatus === 'idle' && 'Verify speech recognition'}
-                    {micStatus === 'testing' && 'Listening... say hello'}
-                    {micStatus === 'success' && 'Voice detected & ready'}
-                    {micStatus === 'failed' && 'Unavailable (typing works)'}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-blue-50/60 border border-blue-100">
+                <div className="text-xs">
+                  <div className="font-semibold text-slate-800">Mic Check</div>
+                  <div className="text-[10px] text-slate-500">
+                    {micStatus === 'idle' && 'Test speech input'}
+                    {micStatus === 'testing' && 'Listening...'}
+                    {micStatus === 'success' && 'Ready!'}
+                    {micStatus === 'failed' && 'Typing works'}
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={testMicrophone}
                   disabled={micTesting}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-all shrink-0 ${
-                    micStatus === 'success'
-                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                      : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
-                  }`}
+                  className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white hover:bg-blue-100 border border-blue-200 text-blue-700"
                 >
-                  {micTesting ? 'Listening...' : micStatus === 'success' ? '✓ Ready' : 'Test Mic'}
+                  {micTesting ? '...' : micStatus === 'success' ? '✓ OK' : 'Test'}
                 </button>
               </div>
 
-              <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/80">
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-slate-200">AI Voice Preview</div>
-                  <div className="text-[10px] text-slate-400 truncate">
-                    Hear Alex in {selectedLang.name}
-                  </div>
+              <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-blue-50/60 border border-blue-100">
+                <div className="text-xs">
+                  <div className="font-semibold text-slate-800">Voice Preview</div>
+                  <div className="text-[10px] text-slate-500">Hear {selectedLang.name}</div>
                 </div>
                 <button
                   type="button"
                   onClick={testSpeaker}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition-all shrink-0"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white hover:bg-blue-100 border border-blue-200 text-blue-700"
                 >
-                  <Volume2 className={`w-3 h-3 text-cyan-400 ${speakerTesting ? 'animate-pulse' : ''}`} />
-                  <span>{speakerTesting ? 'Playing' : 'Preview'}</span>
+                  <Volume2 className={`w-3 h-3 ${speakerTesting ? 'animate-pulse' : ''}`} />
+                  {speakerTesting ? 'Playing' : 'Play'}
                 </button>
               </div>
             </div>
 
-            {/* Launch Button */}
             <button
               type="button"
               onClick={handleLaunch}
-              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:via-blue-500 hover:to-indigo-500 text-white font-bold text-sm shadow-xl shadow-cyan-500/25 hover:shadow-cyan-500/40 transition-all flex items-center justify-center gap-2 group active:scale-[0.99]"
+              className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 transition-all active:scale-95"
             >
               <span>Launch Mock Interview</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </aside>

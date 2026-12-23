@@ -11,6 +11,15 @@ export type ExperienceLevel = 'fresher' | 'mid' | 'senior';
 
 export type InterviewMode = 'voice' | 'coding' | 'behavioral';
 
+export type AppView =
+  | 'home'
+  | 'schedule'
+  | 'history'
+  | 'setup'
+  | 'interview'
+  | 'evaluating'
+  | 'scorecard';
+
 export interface InterviewConfig {
   role: RoleType;
   experience: ExperienceLevel;
@@ -63,4 +72,41 @@ export interface InterviewScorecard {
   areasToImprove: string[];
   questionsEvaluation: QuestionEvaluation[];
   summary: string;
+}
+
+export type SchedulePlanType = 'daily' | 'weekly' | 'monthly';
+
+export interface ScheduledSession {
+  id: string;
+  dayNumber: number;
+  weekNumber: number;
+  dateISO: string; // YYYY-MM-DD
+  time: string; // HH:MM (24h)
+  durationMinutes: number;
+  title: string;
+  focusTopic: string;
+  mode: InterviewMode;
+  questionCount: number;
+  difficulty: 'Warm-up' | 'Core' | 'Deep Dive' | 'Mock Exam';
+  completed: boolean;
+  completedAt?: string;
+}
+
+export interface InterviewSchedule {
+  planType: SchedulePlanType;
+  role: RoleType;
+  experience: ExperienceLevel;
+  targetCompany: string;
+  language: string;
+  dailyTime: string; // HH:MM
+  durationMinutes: number;
+  createdAt: string;
+  sessions: ScheduledSession[];
+}
+
+export interface InterviewHistoryEntry {
+  id: string;
+  completedAt: string;
+  config: InterviewConfig;
+  scorecard: InterviewScorecard;
 }

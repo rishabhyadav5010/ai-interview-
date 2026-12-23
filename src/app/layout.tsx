@@ -13,18 +13,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PrepAI — AI Mock Interview Platform",
+  title: "PrepAI Study Studio — AI Mock Interview App",
   description:
-    "Practice realistic voice, behavioral, and coding interviews in 12 optional languages with instant AI feedback and scorecards.",
+    "Practice realistic voice, coding, and behavioral interviews in 12 optional languages with Daily, 1-Week, and 1-Month study schedules.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-950 text-slate-100">{children}</body>
+      <body className="min-h-full flex flex-col bg-[#f4f8ff] text-slate-900">{children}</body>
     </html>
   );
 }

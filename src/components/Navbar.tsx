@@ -1,109 +1,130 @@
 'use client';
 
 import React from 'react';
-import { ArrowLeft, Bot, Globe, RotateCcw, Sparkles } from 'lucide-react';
+import { AppView } from '@/types/interview';
+import {
+  ArrowLeft,
+  BookOpen,
+  CalendarDays,
+  Globe,
+  History,
+  Home,
+  SlidersHorizontal,
+} from 'lucide-react';
 
 interface NavbarProps {
+  activeView: AppView;
+  onNavigate?: (view: AppView) => void;
   onBack?: () => void;
   backLabel?: string;
-  onReset?: () => void;
   statusText?: string;
   activeLanguageLabel?: string;
 }
 
+const NAV_ITEMS: { id: AppView; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'home', label: 'Home', icon: Home },
+  { id: 'schedule', label: 'Schedule', icon: CalendarDays },
+  { id: 'history', label: 'Progress', icon: History },
+  { id: 'setup', label: 'Setup', icon: SlidersHorizontal },
+];
+
 export const Navbar: React.FC<NavbarProps> = ({
+  activeView,
+  onNavigate,
   onBack,
   backLabel = 'Back',
-  onReset,
   statusText,
   activeLanguageLabel,
 }) => {
   return (
-    <header className="no-print sticky top-0 z-50 w-full border-b border-slate-800/70 bg-slate-950/75 backdrop-blur-xl">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-        {/* Left: Back button + Brand Logo */}
-        <div className="flex items-center gap-3 min-w-0">
+    <header className="no-print sticky top-0 z-50 w-full border-b border-blue-100 bg-white/90 backdrop-blur-lg shadow-xs">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-3">
+        {/* Left: Back button + Brand */}
+        <div className="flex items-center gap-2.5 min-w-0">
           {onBack && (
             <button
               type="button"
               onClick={onBack}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-200 hover:text-white bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 hover:border-cyan-500/40 transition-all shadow-sm active:scale-95 shrink-0"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-all active:scale-95 shrink-0"
               title={backLabel}
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-cyan-400" />
+              <ArrowLeft className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{backLabel}</span>
             </button>
           )}
 
-          <div
-            onClick={onReset || onBack}
-            className={`flex items-center gap-2.5 group transition-transform active:scale-95 min-w-0 ${
-              onReset || onBack ? 'cursor-pointer' : ''
-            }`}
+          <button
+            type="button"
+            onClick={() => onNavigate?.('home')}
+            className="flex items-center gap-2 group active:scale-95 min-w-0 text-left"
           >
-            <div className="relative w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/25 group-hover:shadow-cyan-500/45 transition-all shrink-0">
-              <Bot className="w-5 h-5 text-white" />
-              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-slate-950" />
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-700 to-sky-500 flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0">
+              <BookOpen className="w-4 h-4 text-white" />
             </div>
             <div className="truncate">
               <div className="flex items-center gap-1.5">
-                <span className="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-cyan-100 to-indigo-300">
+                <span className="font-extrabold text-base tracking-tight text-slate-900">
                   PrepAI
                 </span>
-                <span className="text-[10px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded-md bg-gradient-to-r from-cyan-500/15 to-indigo-500/15 text-cyan-300 border border-cyan-500/30">
-                  Studio
+                <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
+                  Study
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 leading-none truncate">
-                AI Mock Interview Coach
+              <p className="text-[10px] text-slate-500 leading-none truncate">
+                AI Interview Practice
               </p>
             </div>
-          </div>
+          </button>
         </div>
 
-        {/* Center: Status / Active Language Pills */}
-        <div className="hidden md:flex items-center gap-2">
+        {/* Center: Compact Horizontal Nav Pills */}
+        {onNavigate && (
+          <nav className="hidden md:flex items-center gap-1 p-1 rounded-xl bg-blue-50/80 border border-blue-100">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const isActive =
+                activeView === item.id ||
+                (activeView === 'scorecard' && item.id === 'history');
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onNavigate(item.id)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    isActive
+                      ? 'bg-blue-600 text-white shadow-sm'
+                      : 'text-slate-600 hover:text-blue-700 hover:bg-white'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        )}
+
+        {/* Right: Status / Language / GitHub */}
+        <div className="flex items-center gap-2 shrink-0">
           {statusText && (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 text-xs text-slate-300 shadow-inner">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs text-blue-700 font-medium">
+              <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
               <span>{statusText}</span>
             </div>
           )}
 
-          {!statusText && (
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-[11px] font-medium text-indigo-300">
-              <Sparkles className="w-3 h-3 text-cyan-400" />
-              <span>Voice · Coding · STAR Evaluation</span>
-            </div>
-          )}
-
           {activeLanguageLabel && (
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-[11px] font-medium text-cyan-300">
+            <div className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-[11px] font-semibold text-sky-700">
               <Globe className="w-3 h-3" />
               <span>{activeLanguageLabel}</span>
             </div>
-          )}
-        </div>
-
-        {/* Right Actions */}
-        <div className="flex items-center gap-2 shrink-0">
-          {onReset && (
-            <button
-              type="button"
-              onClick={onReset}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-700/80 transition-all active:scale-95"
-              title="Start a New Session"
-            >
-              <RotateCcw className="w-3.5 h-3.5 text-cyan-400" />
-              <span className="hidden sm:inline">New Session</span>
-            </button>
           )}
 
           <a
             href="https://github.com/rishabhyadav5010/ai-interview-"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white bg-slate-900/80 hover:bg-slate-800 border border-slate-800 transition-all"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-blue-700 bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 transition-all"
           >
             <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
               <path
@@ -116,6 +137,29 @@ export const Navbar: React.FC<NavbarProps> = ({
           </a>
         </div>
       </div>
+
+      {/* Mobile Navigation Tabs */}
+      {onNavigate && (
+        <div className="md:hidden border-t border-blue-100 px-3 py-1.5 flex items-center justify-around gap-1 bg-white overflow-x-auto">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeView === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onNavigate(item.id)}
+                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold shrink-0 ${
+                  isActive ? 'bg-blue-600 text-white' : 'text-slate-600'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </header>
   );
 };
