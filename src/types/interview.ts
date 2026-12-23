@@ -1,10 +1,10 @@
-export type RoleType = 
-  | 'frontend' 
-  | 'backend' 
-  | 'fullstack' 
-  | 'data-science' 
-  | 'devops' 
-  | 'product-manager' 
+export type RoleType =
+  | 'frontend'
+  | 'backend'
+  | 'fullstack'
+  | 'data-science'
+  | 'devops'
+  | 'product-manager'
   | 'hr-behavioral';
 
 export type ExperienceLevel = 'fresher' | 'mid' | 'senior';
@@ -19,6 +19,7 @@ export interface InterviewConfig {
   resumeText: string;
   mode: InterviewMode;
   questionCount: number;
+  language?: string; // Optional BCP-47 language code for the interviewer
 }
 
 export interface InterviewQuestion {
